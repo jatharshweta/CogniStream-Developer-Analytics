@@ -1,4 +1,4 @@
-
+﻿
 from pathlib import Path
 
 import pandas as pd
@@ -17,7 +17,7 @@ DATA_FILE = (
 
 st.set_page_config(
     page_title="CogniStream",
-    page_icon="🧠",
+        page_icon="\U0001F9E0",
     layout="wide"
 )
 
@@ -31,7 +31,7 @@ def load_data():
 
 df = load_data()
 
-st.title("🧠 CogniStream")
+st.title("\U0001F9E0 CogniStream")
 st.subheader("Developer Flow-State & Cognitive Workload Analytics")
 
 st.write(
@@ -62,14 +62,34 @@ col4.metric("Active Hours", int(df["active_hours"].sum()))
 
 st.header("Developer Workload Comparison")
 
-fig = px.bar(
-    df,
-    x="developer_id",
-    y="estimated_workload_score",
-    color="workload_category",
-    title="Estimated Activity-Based Workload"
+developer_summary = (
+    df.groupby("developer_id", as_index=False)
+    .agg(
+        average_workload_score=("estimated_workload_score", "mean"),
+        total_activities=("total_activities", "sum")
+    )
 )
 
+developer_summary["developer_id"] = "Developer " + developer_summary["developer_id"].astype(str)
+
+developer_summary = developer_summary.sort_values(
+    "average_workload_score", ascending=True
+)
+
+fig = px.bar(
+    developer_summary,
+    x="average_workload_score",
+    y="developer_id",
+    orientation="h",
+    title="Average Activity-Based Workload by Developer",
+    labels={
+        "average_workload_score": "Average Workload Score",
+        "developer_id": "Developer ID"
+    },
+    hover_data=["total_activities"]
+)
+
+fig.update_layout(yaxis_type="category", height=850)
 st.plotly_chart(fig, use_container_width=True)
 
 
@@ -83,3 +103,6 @@ st.info(
     "not measurements of actual mental cognitive load. "
     "The current dataset contains 99 public GitHub events from pandas-dev/pandas."
 )
+
+
+

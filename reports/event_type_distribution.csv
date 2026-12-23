@@ -1,0 +1,9 @@
+type,count
+PullRequestEvent,39
+IssueCommentEvent,28
+WatchEvent,8
+ForkEvent,7
+IssuesEvent,6
+PullRequestReviewEvent,6
+PushEvent,3
+PullRequestReviewCommentEvent,2
