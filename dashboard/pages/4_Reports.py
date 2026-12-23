@@ -96,5 +96,5 @@ st.download_button(
 
 st.info(
     "Reports are generated from the currently processed dataset. "
-    "Current results use synthetic test records."
+    "Current results are based on 99 public GitHub events from pandas-dev/pandas."
 )

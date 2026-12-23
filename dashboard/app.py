@@ -81,5 +81,5 @@ st.dataframe(df, use_container_width=True, hide_index=True)
 st.info(
     "Workload scores are activity-based estimates, "
     "not measurements of actual mental cognitive load. "
-    "The current dataset contains synthetic test records."
+    "The current dataset contains 99 public GitHub events from pandas-dev/pandas."
 )
