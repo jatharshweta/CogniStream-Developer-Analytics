@@ -117,3 +117,120 @@ st.caption(
     "These are activity-based comparisons, not measures of developer "
     "productivity, performance quality, or psychological state."
 )
+# ==========================================
+# ML-BASED DEVELOPER CLUSTERING
+# ==========================================
+
+st.divider()
+
+st.header("🤖 ML-Based Developer Clustering")
+
+CLUSTER_FILE = ROOT / "reports" / "developer_clusters.csv"
+
+if CLUSTER_FILE.exists():
+
+    cluster_df = pd.read_csv(CLUSTER_FILE)
+
+    st.caption(
+        "K-Means clustering based on aggregated developer activity features."
+    )
+
+    # Cluster KPIs
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        st.metric(
+            "Total Developers",
+            cluster_df["developer_id"].nunique()
+        )
+
+    with col2:
+        st.metric(
+            "Clusters Generated",
+            cluster_df["cluster"].nunique()
+        )
+
+    with col3:
+        st.metric(
+            "Clustering Algorithm",
+            "K-Means"
+        )
+
+    # Cluster distribution
+    st.subheader("Developer Activity Cluster Distribution")
+
+    cluster_summary = (
+        cluster_df.groupby("activity_profile")
+        .agg(
+            Developers=("developer_id", "count"),
+            Average_Activities=("total_activities", "mean"),
+            Average_Active_Hours=("active_hours", "mean"),
+            Average_Workload=("estimated_workload_score", "mean")
+        )
+        .reset_index()
+    )
+
+    fig3 = px.bar(
+        cluster_summary,
+        x="activity_profile",
+        y="Developers",
+        color="activity_profile",
+        text="Developers",
+        title="Developers Grouped by Activity Profile"
+    )
+
+    st.plotly_chart(fig3, use_container_width=True)
+
+    # Cluster comparison
+    st.subheader("Cluster-wise Activity Analysis")
+
+    fig4 = px.scatter(
+        cluster_df,
+        x="total_activities",
+        y="estimated_workload_score",
+        color="activity_profile",
+        size="active_hours",
+        hover_name="developer_id",
+        title="Developer Activity vs Estimated Workload"
+    )
+
+    st.plotly_chart(fig4, use_container_width=True)
+
+    # Cluster summary table
+    st.subheader("Cluster Summary")
+
+    st.dataframe(
+        cluster_summary.round(2),
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # Detailed developer clusters
+    st.subheader("Developer Cluster Details")
+
+    st.dataframe(
+        cluster_df[
+            [
+                "developer_id",
+                "total_activities",
+                "active_hours",
+                "estimated_workload_score",
+                "activity_profile"
+            ]
+        ].sort_values(
+            "total_activities",
+            ascending=False
+        ),
+        use_container_width=True,
+        hide_index=True
+    )
+
+else:
+    st.warning(
+        "Clustering results not found. Run developer_clustering.py first."
+    )
+
+st.caption(
+    "Cluster profiles represent observable activity patterns only. "
+    "They do not measure actual productivity or psychological cognitive load."
+)
