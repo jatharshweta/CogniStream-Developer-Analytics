@@ -26,3 +26,28 @@ def test_processed_dataset_has_no_missing_values():
     df = pd.read_csv(file_path)
 
     assert not df.isnull().values.any(), "Dataset contains missing values"
+
+
+def test_processed_dataset_has_required_columns():
+    file_path = Path("data/processed/developer_workload_analysis.csv")
+    df = pd.read_csv(file_path)
+
+    required_columns = [
+        "developer_id",
+        "activity_date",
+        "total_activities",
+        "push_events",
+        "pull_request_events",
+        "issue_events",
+        "review_events",
+        "active_hours",
+        "activity_volume",
+        "activity_spread_hours",
+        "activity_intensity",
+        "activity_consistency",
+        "estimated_workload_score",
+        "workload_category"
+    ]
+
+    assert all(column in df.columns for column in required_columns), \
+        "One or more required columns are missing"
