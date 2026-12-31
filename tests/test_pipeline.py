@@ -51,3 +51,12 @@ def test_processed_dataset_has_required_columns():
 
     assert all(column in df.columns for column in required_columns), \
         "One or more required columns are missing"
+
+def test_processed_dataset_has_no_negative_values():
+    file_path = Path("data/processed/developer_workload_analysis.csv")
+    df = pd.read_csv(file_path)
+
+    numeric_columns = df.select_dtypes(include="number")
+
+    assert (numeric_columns >= 0).all().all(), \
+        "Dataset contains negative numerical values"
